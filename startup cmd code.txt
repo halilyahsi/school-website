@@ -1,0 +1,9 @@
+cd C:\Users\phan\Desktop\trial\school-website
+npm install
+npm start
+
+
+
+
+Ana Sayfa: http://localhost:3000
+Admin Panel: http://localhost:3000/admin.html

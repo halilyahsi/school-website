@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administracyjny - Szkoła</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Admin CSS -->
+    <link rel="stylesheet" href="/css/admin.css">
+    <!-- Quill Editor -->
+    <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="login-page" class="login-page">
+        <!-- Language Switcher on Login -->
+        <div class="login-lang-switcher">
+            <button class="login-lang-btn" onclick="setAdminLang('pl')" id="login-lang-pl">
+                <img src="https://flagcdn.com/w40/pl.png" alt="PL"> PL
+            </button>
+            <button class="login-lang-btn" onclick="setAdminLang('en')" id="login-lang-en">
+                <img src="https://flagcdn.com/w40/gb.png" alt="EN"> EN
+            </button>
+        </div>
+        
+        <div class="login-container">
+            <div class="login-header">
+                <i class="bi bi-shield-lock"></i>
+                <h2 id="login-title">Panel Administracyjny</h2>
+                <p id="login-subtitle">Zaloguj się, aby kontynuować</p>
+            </div>
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="mb-3">
+                    <label for="username" class="form-label" id="login-username-label">Nazwa użytkownika</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <input type="text" class="form-control" id="username" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label" id="login-password-label">Hasło</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-key"></i></span>
+                        <input type="password" class="form-control" id="password" required>
+                    </div>
+                </div>
+                <div id="login-error" class="alert alert-danger d-none"></div>
+                <button type="submit" class="btn btn-primary w-100" id="login-button">
+                    <i class="bi bi-box-arrow-in-right"></i> <span id="login-button-text">Zaloguj się</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="d-none">
+        <!-- Sidebar -->
+        <div class="admin-sidebar" id="admin-sidebar">
+            <div class="sidebar-header">
+                <h4><i class="bi bi-mortarboard"></i> Admin Panel</h4>
+                <button class="sidebar-toggle d-lg-none" onclick="toggleSidebar()">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-link active" onclick="showSection('dashboard')">
+                    <i class="bi bi-speedometer2"></i> Dashboard
+                </a>
+                <a href="#" class="nav-link" onclick="showSection('pages')">
+                    <i class="bi bi-file-earmark-text"></i> Strony
+                </a>
+                <a href="#" class="nav-link" onclick="showSection('news')">
+                    <i class="bi bi-newspaper"></i> Aktualności
+                </a>
+                <a href="#" class="nav-link" onclick="showSection('slider')">
+                    <i class="bi bi-images"></i> Slider
+                </a>
+                <a href="#" class="nav-link" onclick="showSection('gallery')">
+                    <i class="bi bi-image"></i> Galeria
+                </a>
+                <a href="#" class="nav-link" onclick="showSection('documents')">
+                    <i class="bi bi-file-earmark-pdf"></i> Dokumenty
+                </a>
+                <a href="#" class="nav-link" onclick="showSection('events')">
+                    <i class="bi bi-calendar-event"></i> Wydarzenia
+                </a>
+                <a href="#" class="nav-link" onclick="showSection('messages')">
+                    <i class="bi bi-envelope"></i> Wiadomości
+                    <span class="badge bg-danger" id="unread-count">0</span>
+                </a>
+                <a href="#" class="nav-link" onclick="showSection('settings')">
+                    <i class="bi bi-gear"></i> Ustawienia
+                </a>
+                <hr>
+                <a href="/" class="nav-link" target="_blank">
+                    <i class="bi bi-eye"></i> Zobacz stronę
+                </a>
+                <a href="#" class="nav-link" onclick="handleLogout()">
+                    <i class="bi bi-box-arrow-right"></i> Wyloguj się
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="admin-main">
+            <!-- Top Bar -->
+            <div class="admin-topbar">
+                <button class="sidebar-toggle d-lg-none" onclick="toggleSidebar()">
+                    <i class="bi bi-list"></i>
+                </button>
+                <h5 id="section-title">Dashboard</h5>
+                <div class="topbar-right">
+                    <div class="admin-lang-switcher">
+                        <button class="admin-lang-btn active" onclick="setAdminLang('pl')" id="admin-lang-pl">
+                            <img src="https://flagcdn.com/w40/pl.png" alt="PL"> PL
+                        </button>
+                        <button class="admin-lang-btn" onclick="setAdminLang('en')" id="admin-lang-en">
+                            <img src="https://flagcdn.com/w40/gb.png" alt="EN"> EN
+                        </button>
+                    </div>
+                    <span id="admin-user"></span>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="admin-content">
+                <!-- Dashboard Section -->
+                <section id="section-dashboard" class="admin-section">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="stat-card bg-primary">
+                                <i class="bi bi-file-earmark-text"></i>
+                                <div class="stat-info">
+                                    <h3 id="stat-pages">0</h3>
+                                    <p>Strony</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card bg-success">
+                                <i class="bi bi-newspaper"></i>
+                                <div class="stat-info">
+                                    <h3 id="stat-news">0</h3>
+                                    <p>Aktualności</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card bg-info">
+                                <i class="bi bi-image"></i>
+                                <div class="stat-info">
+                                    <h3 id="stat-gallery">0</h3>
+                                    <p>Zdjęcia</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card bg-warning">
+                                <i class="bi bi-envelope"></i>
+                                <div class="stat-info">
+                                    <h3 id="stat-messages">0</h3>
+                                    <p>Wiadomości</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="bi bi-clock-history"></i> Ostatnie aktualności</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div id="recent-news">
+                                        <p class="text-muted">Brak aktualności</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="bi bi-envelope-open"></i> Ostatnie wiadomości</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div id="recent-messages">
+                                        <p class="text-muted">Brak wiadomości</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Pages Section -->
+                <section id="section-pages" class="admin-section d-none">
+                    <div class="section-header">
+                        <h4>Zarządzanie stronami</h4>
+                        <button class="btn btn-primary" onclick="openPageModal()">
+                            <i class="bi bi-plus-lg"></i> Dodaj stronę
+                        </button>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Kolejność</th>
+                                            <th>Tytuł (PL)</th>
+                                            <th>Tytuł (EN)</th>
+                                            <th>Slug</th>
+                                            <th>Kolor</th>
+                                            <th>Status</th>
+                                            <th>Akcje</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="pages-table">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- News Section -->
+                <section id="section-news" class="admin-section d-none">
+                    <div class="section-header">
+                        <h4>Zarządzanie aktualnościami</h4>
+                        <button class="btn btn-primary" onclick="openNewsModal()">
+                            <i class="bi bi-plus-lg"></i> Dodaj aktualność
+                        </button>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Zdjęcie</th>
+                                            <th>Tytuł (PL)</th>
+                                            <th>Data</th>
+                                            <th>Status</th>
+                                            <th>Akcje</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="news-table">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slider Section -->
+                <section id="section-slider" class="admin-section d-none">
+                    <div class="section-header">
+                        <h4>Zarządzanie sliderem</h4>
+                        <button class="btn btn-primary" onclick="openSliderModal()">
+                            <i class="bi bi-plus-lg"></i> Dodaj slide
+                        </button>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row" id="slider-grid">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Gallery Section -->
+                <section id="section-gallery" class="admin-section d-none">
+                    <div class="section-header">
+                        <h4>Zarządzanie galerią</h4>
+                        <button class="btn btn-primary" onclick="openGalleryModal()">
+                            <i class="bi bi-plus-lg"></i> Dodaj zdjęcie
+                        </button>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row" id="gallery-grid">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Documents Section -->
+                <section id="section-documents" class="admin-section d-none">
+                    <div class="section-header">
+                        <h4>Zarządzanie dokumentami</h4>
+                        <button class="btn btn-primary" onclick="openDocumentModal()">
+                            <i class="bi bi-plus-lg"></i> Dodaj dokument
+                        </button>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Tytuł (PL)</th>
+                                            <th>Tytuł (EN)</th>
+                                            <th>Kategoria</th>
+                                            <th>Akcje</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="documents-table">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Events Section -->
+                <section id="section-events" class="admin-section d-none">
+                    <div class="section-header">
+                        <h4>Zarządzanie wydarzeniami</h4>
+                        <button class="btn btn-primary" onclick="openEventModal()">
+                            <i class="bi bi-plus-lg"></i> Dodaj wydarzenie
+                        </button>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Tytuł (PL)</th>
+                                            <th>Data</th>
+                                            <th>Lokalizacja</th>
+                                            <th>Status</th>
+                                            <th>Akcje</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="events-table">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Messages Section -->
+                <section id="section-messages" class="admin-section d-none">
+                    <div class="section-header">
+                        <h4>Wiadomości</h4>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Nadawca</th>
+                                            <th>Email</th>
+                                            <th>Temat</th>
+                                            <th>Data</th>
+                                            <th>Status</th>
+                                            <th>Akcje</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="messages-table">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Settings Section -->
+                <section id="section-settings" class="admin-section d-none">
+                    <div class="section-header">
+                        <h4 data-i18n="settings">Ustawienia</h4>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h5><i class="bi bi-building"></i> <span data-i18n="school_info">Informacje o szkole</span></h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label" data-i18n="school_name_pl_label">Nazwa szkoły (PL)</label>
+                                        <input type="text" class="form-control" id="setting-school_name_pl">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" data-i18n="school_name_en_label">Nazwa szkoły (EN)</label>
+                                        <input type="text" class="form-control" id="setting-school_name_en">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" data-i18n="address">Adres</label>
+                                        <input type="text" class="form-control" id="setting-school_address">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" data-i18n="phone">Telefon</label>
+                                        <input type="text" class="form-control" id="setting-school_phone">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" data-i18n="email">Email</label>
+                                        <input type="email" class="form-control" id="setting-school_email">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h5><i class="bi bi-palette"></i> <span data-i18n="colors">Kolory</span></h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <label class="form-label" data-i18n="primary_color">Kolor główny</label>
+                                            <input type="color" class="form-control form-control-color w-100" id="setting-primary_color">
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label" data-i18n="secondary_color">Kolor dodatkowy</label>
+                                            <input type="color" class="form-control form-control-color w-100" id="setting-secondary_color">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h5><i class="bi bi-share"></i> <span data-i18n="social_media">Social Media</span></h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Facebook URL</label>
+                                        <input type="url" class="form-control" id="setting-facebook_url" placeholder="https://facebook.com/...">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Instagram URL</label>
+                                        <input type="url" class="form-control" id="setting-instagram_url" placeholder="https://instagram.com/...">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">YouTube URL</label>
+                                        <input type="url" class="form-control" id="setting-youtube_url" placeholder="https://youtube.com/...">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h5><i class="bi bi-card-text"></i> <span data-i18n="footer">Stopka</span></h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label" data-i18n="footer_text_pl_label">Tekst stopki (PL)</label>
+                                        <input type="text" class="form-control" id="setting-footer_text_pl">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" data-i18n="footer_text_en_label">Tekst stopki (EN)</label>
+                                        <input type="text" class="form-control" id="setting-footer_text_en">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <h5><i class="bi bi-key"></i> <span data-i18n="change_password">Zmień hasło</span></h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label" data-i18n="current_password">Aktualne hasło</label>
+                                        <input type="password" class="form-control" id="current-password">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" data-i18n="new_password">Nowe hasło</label>
+                                        <input type="password" class="form-control" id="new-password">
+                                    </div>
+                                    <button class="btn btn-warning" onclick="changePassword()">
+                                        <i class="bi bi-key"></i> <span data-i18n="change_password">Zmień hasło</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-success btn-lg" onclick="saveSettings()">
+                        <i class="bi bi-check-lg"></i> <span data-i18n="save_settings">Zapisz ustawienia</span>
+                    </button>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Modal -->
+    <div class="modal fade" id="pageModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="pageModalTitle">Dodaj stronę</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="page-form">
+                        <input type="hidden" id="page-id">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Tytuł (PL) *</label>
+                                    <input type="text" class="form-control" id="page-title-pl" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Tytuł (EN) *</label>
+                                    <input type="text" class="form-control" id="page-title-en" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Slug (URL) *</label>
+                                    <input type="text" class="form-control" id="page-slug" required>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label class="form-label">Kolejność</label>
+                                    <input type="number" class="form-control" id="page-order" value="0">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label class="form-label">Kolor</label>
+                                    <input type="color" class="form-control form-control-color w-100" id="page-color" value="#007bff">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" data-i18n="content_pl">Treść (PL)</label>
+                            <div id="page-editor-pl" class="quill-editor"></div>
+                            <input type="hidden" id="page-content-pl">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" data-i18n="content_en">Treść (EN)</label>
+                            <div id="page-editor-en" class="quill-editor"></div>
+                            <input type="hidden" id="page-content-en">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" data-i18n="insert_from_gallery">Wstaw z galerii</label>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="openGalleryPicker('page-pl')">
+                                <i class="bi bi-images"></i> <span data-i18n="select_image">Wybierz zdjęcie</span>
+                            </button>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="page-active" checked>
+                            <label class="form-check-label" for="page-active" data-i18n="active">Aktywna</label>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Anuluj</button>
+                    <button type="button" class="btn btn-primary" onclick="savePage()">Zapisz</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- News Modal -->
+    <div class="modal fade" id="newsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="newsModalTitle">Dodaj aktualność</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="news-form" enctype="multipart/form-data">
+                        <input type="hidden" id="news-id">
+                        <input type="hidden" id="news-existing-image">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Tytuł (PL) *</label>
+                                    <input type="text" class="form-control" id="news-title-pl" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Tytuł (EN) *</label>
+                                    <input type="text" class="form-control" id="news-title-en" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Zdjęcie</label>
+                            <input type="file" class="form-control" id="news-image" accept="image/*">
+                            <div id="news-image-preview" class="mt-2"></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" data-i18n="content_pl">Treść (PL)</label>
+                            <div id="news-editor-pl" class="quill-editor"></div>
+                            <input type="hidden" id="news-content-pl">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" data-i18n="content_en">Treść (EN)</label>
+                            <div id="news-editor-en" class="quill-editor"></div>
+                            <input type="hidden" id="news-content-en">
+                        </div>
+                        <div class="mb-3">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="openGalleryPicker('news-pl')">
+                                <i class="bi bi-images"></i> <span data-i18n="insert_from_gallery">Wstaw z galerii</span>
+                            </button>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input" id="news-featured">
+                                    <label class="form-check-label" for="news-featured" data-i18n="featured">Wyróżniona</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input" id="news-active" checked>
+                                    <label class="form-check-label" for="news-active" data-i18n="active">Aktywna</label>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Anuluj</button>
+                    <button type="button" class="btn btn-primary" onclick="saveNews()">Zapisz</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slider Modal -->
+    <div class="modal fade" id="sliderModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="sliderModalTitle">Dodaj slide</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="slider-form" enctype="multipart/form-data">
+                        <input type="hidden" id="slider-id">
+                        <input type="hidden" id="slider-existing-image">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Tytuł (PL)</label>
+                                    <input type="text" class="form-control" id="slider-title-pl">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Tytuł (EN)</label>
+                                    <input type="text" class="form-control" id="slider-title-en">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Podtytuł (PL)</label>
+                                    <input type="text" class="form-control" id="slider-subtitle-pl">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Podtytuł (EN)</label>
+                                    <input type="text" class="form-control" id="slider-subtitle-en">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Zdjęcie *</label>
+                            <input type="file" class="form-control" id="slider-image" accept="image/*">
+                            <div id="slider-image-preview" class="mt-2"></div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Link</label>
+                                    <input type="text" class="form-control" id="slider-link">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Kolejność</label>
+                                    <input type="number" class="form-control" id="slider-order" value="0">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="slider-active" checked>
+                            <label class="form-check-label" for="slider-active">Aktywny</label>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Anuluj</button>
+                    <button type="button" class="btn btn-primary" onclick="saveSlider()">Zapisz</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gallery Modal -->
+    <div class="modal fade" id="galleryModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Dodaj zdjęcie</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="gallery-form" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label class="form-label">Zdjęcie *</label>
+                            <input type="file" class="form-control" id="gallery-image" accept="image/*" required>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Tytuł (PL)</label>
+                                    <input type="text" class="form-control" id="gallery-title-pl">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Tytuł (EN)</label>
+                                    <input type="text" class="form-control" id="gallery-title-en">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Kategoria</label>
+                            <select class="form-select" id="gallery-category">
+                                <option value="general">Ogólne</option>
+                                <option value="events">Wydarzenia</option>
+                                <option value="school">Szkoła</option>
+                                <option value="activities">Zajęcia</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Anuluj</button>
+                    <button type="button" class="btn btn-primary" onclick="saveGallery()">Zapisz</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Document Modal -->
+    <div class="modal fade" id="documentModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Dodaj dokument</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="document-form" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label class="form-label">Plik *</label>
+                            <input type="file" class="form-control" id="document-file" required>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Tytuł (PL) *</label>
+                                    <input type="text" class="form-control" id="document-title-pl" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Tytuł (EN) *</label>
+                                    <input type="text" class="form-control" id="document-title-en" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Kategoria</label>
+                            <select class="form-select" id="document-category">
+                                <option value="general">Ogólne</option>
+                                <option value="regulations">Regulaminy</option>
+                                <option value="procedures">Procedury</option>
+                                <option value="forms">Formularze</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Anuluj</button>
+                    <button type="button" class="btn btn-primary" onclick="saveDocument()">Zapisz</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Modal -->
+    <div class="modal fade" id="eventModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="eventModalTitle">Dodaj wydarzenie</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="event-form">
+                        <input type="hidden" id="event-id">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Tytuł (PL) *</label>
+                                    <input type="text" class="form-control" id="event-title-pl" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Tytuł (EN) *</label>
+                                    <input type="text" class="form-control" id="event-title-en" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Data wydarzenia</label>
+                                    <input type="date" class="form-control" id="event-date">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Lokalizacja</label>
+                                    <input type="text" class="form-control" id="event-location">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Opis (PL)</label>
+                            <textarea class="form-control" id="event-description-pl" rows="4"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Opis (EN)</label>
+                            <textarea class="form-control" id="event-description-en" rows="4"></textarea>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="event-active" checked>
+                            <label class="form-check-label" for="event-active">Aktywne</label>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Anuluj</button>
+                    <button type="button" class="btn btn-primary" onclick="saveEvent()">Zapisz</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Modal -->
+    <div class="modal fade" id="messageModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Wiadomość</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>Od:</strong> <span id="message-from"></span></p>
+                    <p><strong>Email:</strong> <span id="message-email"></span></p>
+                    <p><strong>Temat:</strong> <span id="message-subject"></span></p>
+                    <p><strong>Data:</strong> <span id="message-date"></span></p>
+                    <hr>
+                    <p id="message-content"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Zamknij</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gallery Picker Modal -->
+    <div class="modal fade" id="galleryPickerModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" data-i18n="select_image">Wybierz zdjęcie z galerii</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row" id="gallery-picker-grid">
+                        <!-- Gallery images will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Quill Editor JS -->
+    <script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
+    <!-- Admin JS -->
+    <script src="/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Database
+*.db
+database/
+
+# Uploads (user uploaded files)
+public/uploads/*
+!public/uploads/.gitkeep
+
+# Environment variables
+.env
+.env.local
+.env.production
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Build
+dist/
+build/
+
+# Temporary files
+*.tmp
+*.temp
