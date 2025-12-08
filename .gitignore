@@ -5,9 +5,9 @@ node_modules/
 *.db
 database/
 
-# Uploads (user uploaded files)
-public/uploads/*
-!public/uploads/.gitkeep
+# Uploads - keep sample images
+# public/uploads/*
+# !public/uploads/.gitkeep
 
 # Environment variables
 .env
